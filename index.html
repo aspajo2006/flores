@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Girasol CSS Mejorado con Tallo</title>
+<style>
+  :root {
+    --size: 411px;        /* tamaño total del componente */
+    --petal-count: 15;    /* cantidad de pétalos */
+    --petal-width: calc(var(--size) * 0.20);
+    --petal-height: calc(var(--size) * 0.40);
+    --center-size: calc(var(--size) * 0.33);
+    --stem-width: calc(var(--size) * 0.06);
+    --stem-height: calc(var(--size) * 0.7);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(#000000, #050505);
+    font-family: system-ui, Arial, sans-serif;
+    color: #fff;
+  }
+
+  .flower {
+    width: var(--size);
+    height: calc(var(--size) + var(--stem-height));
+    position: relative;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+    transform-origin: center;
+    animation: slow-rotate 12s ease-in-out infinite;
+  }
+
+  /* Tallo */
+  .stem {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: var(--stem-width);
+    height: var(--stem-height);
+    margin-left: calc(var(--stem-width) / -2);
+    background: linear-gradient(180deg, #4a7c2b 0%, #2f4d17 100%);
+    border-radius: calc(var(--stem-width) / 2);
+    box-shadow:
+      inset 0 2px 4px rgba(255,255,255,0.15),
+      0 4px 6px rgba(0,0,0,0.4);
+    z-index: -1; /* detrás de la flor */
+  }
+
+  .petals {
+    position: absolute;
+    inset: 0;
+    transform-box: fill-box;
+  }
+
+  .petal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--petal-width);
+    height: var(--petal-height);
+    margin-left: calc(var(--petal-width) / -2);
+    margin-top: calc(var(--petal-height) / -1.9);
+    border-radius: 60% 60% 40% 40% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 30% 30%, #fff6b6 0%, #ffd24a 20%, #ffb800 60%, #e08900 100%);
+    box-shadow: inset 0 -10px 18px rgba(0,0,0,0.12);
+    transform-origin: 50% calc(var(--petal-height) * 0.85);
+  }
+
+  .center {
+    width: var(--center-size);
+    height: var(--center-size);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 40% 30%, rgba(255,255,255,0.06) 0, rgba(255,255,255,0) 10%),
+      radial-gradient(circle at 60% 60%, rgba(255,255,255,0.03) 0, rgba(255,255,255,0) 12%),
+      repeating-radial-gradient(circle at 50% 50%, #6b2f00 0 6px, #4a2200 6px 12px);
+    box-shadow: inset 0 -12px 28px rgba(0,0,0,0.45), 0 6px 20px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .center::after {
+    content: "";
+    width: 55%;
+    height: 55%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, rgba(255,200,140,0.12), rgba(255,255,255,0.02) 25%, transparent 60%);
+    box-shadow: inset 0 6px 10px rgba(255,255,255,0.03);
+  }
+
+  .label {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    user-select: none;
+    text-shadow: 0 0 5px rgba(0,0,0,0.7);
+  }
+
+  .label.top {
+    top: 6%;
+    font-size: clamp(14px, 2.4vw, 24px);
+  }
+
+  .label.bottom {
+    bottom: 6%;
+    font-size: clamp(12px, 2vw, 20px);
+    color: #ff7a7a;
+  }
+
+  @keyframes slow-rotate {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(2deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 420px) {
+    :root {
+      --size: 320px;
+      --petal-width: calc(var(--size) * 0.20);
+      --petal-height: calc(var(--size) * 0.40);
+      --center-size: calc(var(--size) * 0.33);
+      --stem-width: calc(var(--size) * 0.06);
+      --stem-height: calc(var(--size) * 0.7);
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="flower" role="img" aria-label="Flor amarilla estilo girasol girando lentamente">
+    <div class="label top">Feliz 21 de Setiembre  🌻</div> 
+
+    <div class="petals" id="petalContainer" aria-hidden="true">
+      <!-- Pétalos generados por JavaScript -->
+    </div>
+
+    <div class="center"></div>
+
+    <div class="stem" aria-hidden="true"></div>
+
+    <div class="label bottom">PARA TI MI CHIQUITA❤️ (no hubo money para una deverdad)</div>
+  </div>
+
+<script>
+  (function() {
+    const petalCount = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--petal-count')) || 20;
+    const container = document.getElementById('petalContainer');
+
+    for(let i = 0; i < petalCount; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      const rotation = (360 / petalCount) * i;
+      petal.style.transform = `rotate(${rotation}deg) translateY(calc(var(--size) * -0.12))`;
+      container.appendChild(petal);
+    }
+  })();
+</script>
+
+</body>
+</html>
